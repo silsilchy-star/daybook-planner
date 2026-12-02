@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daybook 플래너</title>
+<meta name="description" content="업무와 개인 일정을 한 화면에서 — 대시보드, 캘린더, 할 일">
+<meta name="theme-color" content="#0e6857">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="daybook/tokens.css">
+<link rel="stylesheet" href="daybook/daybook.css">
+<link rel="stylesheet" href="app.css">
+<script>
+  // 저장된 테마를 첫 그리기 전에 적용해 깜박임을 막는다
+  try {
+    var s = JSON.parse(localStorage.getItem('daybook:settings') || '{}');
+    if (s.mode) document.documentElement.setAttribute('data-theme', s.mode);
+  } catch (e) {}
+</script>
+</head>
+<body>
+<div id="app"><p class="boot">Daybook 불러오는 중…</p></div>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="daybook/daybook.js"></script>
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js'); });
+  }
+</script>
+</body>
+</html>
