@@ -2,7 +2,9 @@
 
 업무·개인 일정과 할 일을 한 화면에서 관리하는 설치형 웹 앱(PWA). [Daybook 디자인 시스템](https://claude.ai/artifact/AcNqbz39V29B8syL1b1nBq)의 컴포넌트로 만들었다.
 
-## 실행
+**바로 쓰기:** https://silsilchy-star.github.io/daybook-planner/ — 열고 주소창의 설치 아이콘(휴대폰은 브라우저 메뉴의 "홈 화면에 추가")을 누른다. 저장소 `main`에 푸시하면 GitHub Pages가 1–2분 안에 다시 배포한다.
+
+## 로컬 실행
 
 빌드 과정 없이 정적 파일만 있으면 된다. 이 폴더에서:
 
