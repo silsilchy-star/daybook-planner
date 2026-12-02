@@ -1,7 +1,8 @@
 // Daybook 플래너 서비스 워커 — 앱 셸은 미리 캐시, CDN(React·글꼴)은 처음 받을 때 캐시.
-var VERSION = 'daybook-v2';
+importScripts('version.js');
+var VERSION = 'daybook-' + self.DAYBOOK_VERSION;
 var SHELL = [
-  './', './index.html', './app.css', './app.js', './manifest.webmanifest',
+  './', './index.html', './app.css', './app.js', './manifest.webmanifest', './version.js', './changelog.json',
   './daybook/tokens.css', './daybook/daybook.css', './daybook/daybook.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'
 ];

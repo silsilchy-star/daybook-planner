@@ -195,6 +195,24 @@
       h('div', { className: 'hint' }, '단축키: N 일정 추가 · T 할 일 추가 · 1 대시보드 · 2 캘린더 · 3 하루 · 4 할 일 · ←/→ 이전/다음'));
   }
 
+  function ChangelogDialog(p) {
+    var st = useState(null), list = st[0];
+    useEffect(function () {
+      fetch('changelog.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
+        .then(function (d) { st[1](d); }).catch(function () { st[1]([]); });
+    }, []);
+    return h(Sheet, { title: '업데이트 내역', onClose: p.onClose, footer: h('div', { className: 'right' }, h(D.Button, { variant: 'primary', onClick: p.onClose }, '닫기')) },
+      list === null ? h('div', { className: 'hint' }, '불러오는 중…')
+        : list.length === 0 ? h('div', { className: 'hint' }, '내역을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')
+        : h('ol', { className: 'changelog' }, list.map(function (v, i) {
+            return h('li', { key: v.version },
+              h('div', { className: 'cl-head' }, h('span', { className: 'cl-ver' }, 'v' + v.version),
+                i === 0 && h(D.Badge, { tone: 'accent' }, '현재'), h('span', { className: 'hint' }, v.date)),
+              h('div', { className: 'cl-reason' }, h('b', null, '사유 '), v.reason),
+              h('ul', { className: 'cl-sum' }, v.summary.map(function (x, k) { return h('li', { key: k }, x); })));
+          })));
+  }
+
   /* ---------- 화면: 대시보드 ---------- */
   function Dashboard(p) {
     var today = p.today, now = p.now;
@@ -481,7 +499,9 @@
         h('div', { className: 'side-foot' },
           inst[0] && h(D.Button, { variant: 'primary', onClick: function () { inst[0].prompt(); inst[0].userChoice.then(function () { inst[1](null); }); } }, '앱으로 설치'),
           h(D.Button, { variant: 'ghost', onClick: function () { dlg[1]({ type: 'settings' }); } }, '⚙ 설정 · 테마'),
-          data.sample && h('div', { className: 'install-hint' }, '지금은 예시 데이터예요. 설정에서 지울 수 있어요.'))),
+          data.sample && h('div', { className: 'install-hint' }, '지금은 예시 데이터예요. 설정에서 지울 수 있어요.'),
+          h('button', { type: 'button', className: 'version-btn', onClick: function () { dlg[1]({ type: 'changelog' }); } },
+            h('span', null, 'v' + (window.DAYBOOK_VERSION || '?')), h('span', null, '업데이트 내역')))),
       h('main', { className: 'main' },
         h('header', { className: 'top' },
           h('button', { type: 'button', className: 'icon-btn menu-btn', 'aria-label': '메뉴', onClick: function () { side[1](!side[0]); } }, '☰'),
@@ -510,6 +530,7 @@
           dlg[1](null);
         },
         onDelete: function (t) { commit(Object.assign({}, data, { tasks: data.tasks.filter(function (x) { return x.id !== t.id; }) }), '할 일을 지웠어요'); dlg[1](null); } }),
+      d0 && d0.type === 'changelog' && h(ChangelogDialog, { onClose: function () { dlg[1](null); } }),
       d0 && d0.type === 'settings' && h(SettingsDialog, { settings: settings, data: data, onClose: function () { dlg[1](null); }, onSettings: setSettings,
         toast: function (m) { toast[1]({ msg: m }); },
         onReplace: function (d, msg) { commit(d, msg); } }),

@@ -46,6 +46,16 @@ python -m http.server 5180 --bind 127.0.0.1
 
 React 18.3.1과 Pretendard 글꼴은 jsDelivr CDN에서 불러오고 처음 받을 때 캐시한다. 앱 파일을 고친 뒤에는 `sw.js`의 `VERSION`을 올려야 설치된 앱이 새 캐시를 받는다.
 
+## 버전 기록 규칙
+
+**수정할 때마다 버전을 남기고, 사유와 요약을 기록한다.**
+
+- 버전은 `version.js` 한 곳에서 관리한다(서비스 워커 캐시 이름도 이 값을 따른다).
+- 기록은 `changelog.json` 맨 위에 `version`·`date`·`reason`(사유)·`summary`(요약 목록)로 쌓는다. 앱 사이드바 아래 **업데이트 내역**에서 그대로 보인다.
+- 번호: 고침·문구 = patch(1.1.0 → 1.1.1), 기능 추가 = minor(→ 1.2.0), 큰 개편 = major(→ 2.0.0).
+- 커밋 제목은 `v<버전>: <첫 요약>`, 본문에 사유와 요약. 같은 이름의 git 태그(`v1.1.0`)를 붙인다.
+- 한 번에 처리: `python tools/release.py minor "사유" "요약 1" "요약 2"` → 확인 후 `git push --follow-tags`. 일치 확인은 `python tools/release.py check`.
+
 ## 아직 없는 것
 
 - 여러 기기 동기화(Google 캘린더·Notion 연동 또는 서버 필요)
