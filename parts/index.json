@@ -10,6 +10,7 @@
   "view-tasks.js",
   "sidebar-mini-calendar.js",
   "sidebar-category-filter.js",
+  "header-command-bar.js",
   "header-quick-add.js",
   "panel-notes.js",
   "dialog-event.js",

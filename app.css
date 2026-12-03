@@ -224,3 +224,29 @@ a.db-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .cat-color:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .cat-color option { color: var(--ink); background: var(--surface-raised); font-size: 14px; }
 .cat-del { width: 26px; height: 26px; font-size: 12px; flex: none; }
+
+/* 한 줄 입력(명령 줄) */
+.cmdbar { position: relative; flex: 0 1 440px; min-width: 220px; }
+.cmdbar input { width: 100%; box-sizing: border-box; height: var(--control-height, 36px); padding: 0 var(--space-3) 0 28px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: 14px; }
+.cmdbar input::placeholder { color: var(--ink-faint); }
+.cmdbar input:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
+.cmd-prompt { position: absolute; left: 11px; top: 50%; transform: translateY(-52%); color: var(--accent); font-family: var(--font-mono); font-weight: 700; font-size: 16px; pointer-events: none; }
+.cmd-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 60; width: max(100%, 420px); box-sizing: border-box; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); padding: var(--space-2); max-height: 65vh; overflow: auto; }
+.cmd-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px var(--space-2); font-size: 13px; }
+.cmd-item + .cmd-item { border-top: 1px solid var(--line); }
+.cmd-title { font-weight: 600; }
+.cmd-kind { font-size: 11px; font-weight: 600; padding: 0 8px; line-height: 20px; border-radius: var(--radius-full); background: var(--accent-soft); color: var(--accent); }
+.cmd-kind.is-task { background: none; color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.cmd-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: var(--radius-full); background: var(--surface-sunken); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.cmd-chip.is-high { background: var(--danger-soft); color: var(--danger); }
+.cmd-dest { margin-left: auto; font-size: 12px; color: var(--ink-muted); }
+.cmd-warn { flex-basis: 100%; font-size: 12px; color: var(--warning); }
+.cmd-foot { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: 6px var(--space-2) 2px; margin-top: 4px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-muted); }
+.cmd-pop kbd { font-family: var(--font-mono); font-size: 11px; padding: 0 4px; border: 1px solid var(--line-strong); border-radius: var(--radius-xs); background: var(--surface); }
+.cmd-sub { font-size: 12px; color: var(--ink-muted); padding: 2px var(--space-2) 4px; }
+.cmd-ex { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 4px var(--space-2); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 12.5px; color: var(--ink); cursor: pointer; }
+.cmd-ex:hover { background: var(--surface-sunken); }
+.cmd-help table { width: 100%; border-collapse: collapse; margin-top: 6px; border-top: 1px solid var(--line); font-size: 12px; }
+.cmd-help td { padding: 4px var(--space-2); vertical-align: top; }
+.cmd-help td:first-child { color: var(--ink-muted); white-space: nowrap; width: 1%; }
+@media (max-width: 760px) { .cmdbar { order: 20; flex-basis: 100%; } .cmd-pop { width: 100%; } }
