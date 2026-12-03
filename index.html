@@ -27,7 +27,11 @@
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="version.js"></script>
 <script src="daybook/daybook.js"></script>
-<script src="app.js"></script>
+<script src="core/kit.js"></script>
+<script src="core/ui.js"></script>
+<script src="core/host.js"></script>
+<script src="core/shell.js"></script>
+<script src="core/boot.js"></script>
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js'); });

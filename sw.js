@@ -2,13 +2,20 @@
 importScripts('version.js');
 var VERSION = 'daybook-' + self.DAYBOOK_VERSION;
 var SHELL = [
-  './', './index.html', './app.css', './app.js', './manifest.webmanifest', './version.js', './changelog.json',
+  './', './index.html', './app.css',
+  './core/kit.js', './core/ui.js', './core/host.js', './core/shell.js', './core/boot.js', './parts/index.json',
+  './workshop/catalog.json', './workshop/template.js', './manifest.webmanifest', './version.js', './changelog.json',
   './daybook/tokens.css', './daybook/daybook.css', './daybook/daybook.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  // 기본 부품 목록(parts/index.json)을 읽어 부품 파일까지 미리 캐시한다
+  e.waitUntil(caches.open(VERSION).then(function (c) {
+    return c.addAll(SHELL).then(function () { return fetch('./parts/index.json', { cache: 'no-cache' }); })
+      .then(function (r) { return r.json(); })
+      .then(function (files) { return c.addAll(files.map(function (f) { return './parts/' + f; })); });
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
