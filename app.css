@@ -115,3 +115,33 @@ dialog.sheet::backdrop { background: #0b0c0e66; }
 .cl-reason { font-size: 13px; line-height: 20px; color: var(--ink); }
 .cl-reason b { color: var(--ink-muted); font-weight: 600; }
 .cl-sum { margin: var(--space-1) 0 0; padding-left: 18px; font-size: 13px; line-height: 20px; color: var(--ink-muted); }
+
+/* notes panel (right) */
+.app.has-notes { grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--notes-width, 340px); }
+.notes { background: var(--surface-raised); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.notes-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); min-height: 60px; }
+.notes-title { display: flex; flex-direction: column; font-size: 15px; font-weight: 600; line-height: 20px; }
+.notes-date { font-size: 12px; font-weight: 500; line-height: 16px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.notes-nav { display: flex; gap: var(--space-1); align-items: center; }
+.notes-nav .icon-btn { width: 28px; height: 28px; }
+.notes-body { flex: 1; overflow-y: auto; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+.notes-sec { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; min-height: 200px; }
+.notes-sec-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.notes-sec-head label { font-size: 13px; font-weight: 600; }
+.notes-tools { display: flex; gap: 2px; }
+.notes-tools .db-btn { padding: 0 var(--space-2); }
+.notes-text { flex: 1; min-height: 160px; resize: none; font-size: 14px; line-height: 22px; background: var(--surface); }
+.notes-prev { background: var(--accent-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font-size: 13px; }
+.notes-prev summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.notes-prev pre { margin: var(--space-2) 0; white-space: pre-wrap; font: inherit; font-size: 13px; line-height: 20px; color: var(--ink); max-height: 180px; overflow-y: auto; }
+.notes-foot { padding: var(--space-2) var(--space-4); border-top: 1px solid var(--line); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.notes-toggle.is-on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+/* narrower screens: notes slide over the content */
+@media (max-width: 1180px) {
+  .app.has-notes { grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
+  .app.has-notes .notes { position: fixed; top: 0; right: 0; bottom: 0; width: min(360px, 92vw); z-index: 30; box-shadow: var(--shadow-lg); }
+}
+@media (max-width: 860px) {
+  .app.has-notes { grid-template-columns: 1fr; }
+}

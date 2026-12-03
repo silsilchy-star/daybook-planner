@@ -166,7 +166,7 @@
     var fileRef = useRef(null);
     var s = p.settings;
     function exportJson() {
-      var blob = new Blob([JSON.stringify(p.data, null, 2)], { type: 'application/json' });
+      var blob = new Blob([JSON.stringify(Object.assign({}, p.data, { notes: p.notes }), null, 2)], { type: 'application/json' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'daybook-backup-' + todayStr() + '.json';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     }
@@ -175,6 +175,7 @@
       file.text().then(function (txt) {
         var d = JSON.parse(txt);
         if (!d || !Array.isArray(d.events) || !Array.isArray(d.tasks)) throw new Error('형식 오류');
+        if (d.notes && typeof d.notes === 'object') p.onNotes(d.notes);
         p.onReplace({ v: 1, events: d.events, tasks: d.tasks }, '백업을 불러왔어요');
       }).catch(function () { p.toast('불러올 수 없는 파일이에요'); });
       ev.target.value = '';
@@ -192,7 +193,7 @@
         h('div', { className: 'db-row', style: { padding: 0 } },
           p.data.sample && h(D.Button, { variant: 'ghost', onClick: function () { p.onReplace({ v: 1, events: [], tasks: [] }, '예시 데이터를 지웠어요'); } }, '예시 데이터 지우기'),
           h(D.Button, { variant: 'danger', onClick: function () { if (confirm('모든 일정과 할 일을 지울까요? 되돌리기로 한 번 복구할 수 있어요.')) p.onReplace({ v: 1, events: [], tasks: [] }, '모두 지웠어요'); } }, '모두 지우기'))),
-      h('div', { className: 'hint' }, '단축키: N 일정 추가 · T 할 일 추가 · 1 대시보드 · 2 캘린더 · 3 하루 · 4 할 일 · ←/→ 이전/다음'));
+      h('div', { className: 'hint' }, '단축키: N 일정 추가 · T 할 일 추가 · M 메모장 · 1 대시보드 · 2 캘린더 · 3 하루 · 4 할 일 · ←/→ 이전/다음'));
   }
 
   function ChangelogDialog(p) {
@@ -211,6 +212,68 @@
               h('div', { className: 'cl-reason' }, h('b', null, '사유 '), v.reason),
               h('ul', { className: 'cl-sum' }, v.summary.map(function (x, k) { return h('li', { key: k }, x); })));
           })));
+  }
+
+  /* ---------- 메모장: 날짜별 '업무 시작 전 정리'와 '마무리·인계' (이 기기에만 저장) ---------- */
+  var NKEY = 'daybook:notes';
+  function loadNotes() { try { var n = JSON.parse(localStorage.getItem(NKEY)); return n && typeof n === 'object' ? n : {}; } catch (e) { return {}; } }
+  var TEMPLATE = {
+    start: '■ 오늘 꼭 할 일\n- \n\n■ 회의·약속\n- \n\n■ 확인할 것\n- ',
+    handoff: '■ 완료한 일\n- \n\n■ 진행 중 (다음에 이어서)\n- \n\n■ 전달·요청 사항\n- '
+  };
+  function appendText(cur, add) { return cur && cur.trim() ? cur.replace(/\s+$/, '') + '\n\n' + add : add; }
+
+  function NotesPanel(p) {
+    var date = p.date, n = p.notes[date] || {};
+    var copied = useState(false);
+    // 이 날짜 이전에 인계를 적은 가장 최근 날짜
+    var prevDate = Object.keys(p.notes).filter(function (d) { return d < date && p.notes[d].handoff && p.notes[d].handoff.trim(); }).sort().pop();
+    function set(field, text) { p.onChange(date, field, text); }
+    function eventsText() {
+      var list = p.events.filter(function (e) { return e.date === date; }).sort(byTime);
+      return list.length ? '■ 오늘 일정\n' + list.map(function (e) { return '- ' + (e.allDay ? '종일' : e.start + '–' + e.end) + ' ' + e.title + ' (' + CAT[e.category] + ')'; }).join('\n') : '■ 오늘 일정\n- 없음';
+    }
+    function tasksText() {
+      var open = p.tasks.filter(function (t) { return !t.done; });
+      var doneToday = p.tasks.filter(function (t) { return t.done && t.due === date; });
+      return '■ 남은 할 일\n' + (open.length ? open.map(function (t) { var d = dueInfo(t.due, date); return '- ' + t.title + (d.label ? ' (' + d.label + ')' : ''); }).join('\n') : '- 없음') +
+        (doneToday.length ? '\n\n■ 오늘 마감 중 완료\n' + doneToday.map(function (t) { return '- ' + t.title; }).join('\n') : '');
+    }
+    function copy() {
+      var text = (n.handoff || '').trim(); if (!text) return;
+      var done = function () { copied[1](true); setTimeout(function () { copied[1](false); }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {}); else done();
+    }
+    var label = date === todayStr() ? '오늘' : dayLabel(date);
+    return h('aside', { className: 'notes', 'aria-label': '메모장' },
+      h('div', { className: 'notes-head' },
+        h('div', { className: 'notes-title' }, '메모', h('span', { className: 'notes-date' }, dayLabel(date))),
+        h('div', { className: 'notes-nav' },
+          h('button', { type: 'button', className: 'icon-btn', 'aria-label': '이전 날 메모', onClick: function () { p.onDate(addDays(date, -1)); } }, '‹'),
+          h('button', { type: 'button', className: 'icon-btn', 'aria-label': '다음 날 메모', onClick: function () { p.onDate(addDays(date, 1)); } }, '›'),
+          date !== todayStr() && h(D.Button, { size: 'sm', onClick: function () { p.onDate(todayStr()); } }, '오늘'),
+          h('button', { type: 'button', className: 'icon-btn', 'aria-label': '메모장 닫기 (M)', title: '닫기 (M)', onClick: p.onClose }, '✕'))),
+      h('div', { className: 'notes-body' },
+        prevDate && h('details', { className: 'notes-prev', open: !(n.start && n.start.trim()) },
+          h('summary', null, (diffDays(date, prevDate) === 1 ? '어제' : dayLabel(prevDate)) + ' 인계'),
+          h('pre', null, p.notes[prevDate].handoff.trim()),
+          h(D.Button, { size: 'sm', variant: 'ghost', onClick: function () { set('start', appendText(n.start, '■ 이어받은 일 (' + dayLabel(prevDate) + ' 인계)\n' + p.notes[prevDate].handoff.trim())); } }, '시작 전 정리로 가져오기')),
+        h('section', { className: 'notes-sec' },
+          h('div', { className: 'notes-sec-head' },
+            h('label', { htmlFor: 'note-start' }, '업무 시작 전 정리'),
+            h('div', { className: 'notes-tools' },
+              h(D.Button, { size: 'sm', variant: 'ghost', title: label + ' 일정을 붙여 넣기', onClick: function () { set('start', appendText(n.start, eventsText())); } }, '일정 넣기'),
+              !(n.start && n.start.trim()) && h(D.Button, { size: 'sm', variant: 'ghost', onClick: function () { set('start', TEMPLATE.start); } }, '양식'))),
+          h('textarea', { id: 'note-start', className: 'textarea notes-text', value: n.start || '', placeholder: '오늘 할 일의 순서, 회의 전 확인할 것, 필요한 자료…', onChange: function (e) { set('start', e.target.value); } })),
+        h('section', { className: 'notes-sec' },
+          h('div', { className: 'notes-sec-head' },
+            h('label', { htmlFor: 'note-handoff' }, '마무리 · 인계'),
+            h('div', { className: 'notes-tools' },
+              h(D.Button, { size: 'sm', variant: 'ghost', title: '남은 할 일을 붙여 넣기', onClick: function () { set('handoff', appendText(n.handoff, tasksText())); } }, '할 일 넣기'),
+              !(n.handoff && n.handoff.trim()) && h(D.Button, { size: 'sm', variant: 'ghost', onClick: function () { set('handoff', TEMPLATE.handoff); } }, '양식'),
+              n.handoff && n.handoff.trim() && h(D.Button, { size: 'sm', variant: 'ghost', onClick: copy }, copied[0] ? '복사됨' : '복사'))),
+          h('textarea', { id: 'note-handoff', className: 'textarea notes-text', value: n.handoff || '', placeholder: '오늘 끝낸 일, 이어서 할 일, 전달할 내용… 다음 날 메모 위에 그대로 보여요.', onChange: function (e) { set('handoff', e.target.value); } }))),
+      h('div', { className: 'notes-foot' }, n.at ? '자동 저장됨 · ' + n.at.slice(11, 16) : '입력하면 자동 저장돼요', ' · 이 기기에만 저장'));
   }
 
   /* ---------- 화면: 대시보드 ---------- */
@@ -403,7 +466,21 @@
     var clock = useState(nowHM());
     var side = useState(false);
     var inst = useState(null);
+    var ns = useState(loadNotes), notes = ns[0];
+    var nd = useState(todayStr), noteDate = nd[0];
     var today = todayStr();
+    // 처음엔 넓은 화면에서만 펼쳐 둔다(좁은 화면에선 내용을 덮으므로)
+    var notesOpen = settings.notesOpen != null ? settings.notesOpen : window.innerWidth >= 1180;
+
+    useEffect(function () { localStorage.setItem(NKEY, JSON.stringify(notes)); }, [notes]);
+    function setNote(date, field, text) {
+      ns[1](function (all) {
+        var next = Object.assign({}, all), cur = Object.assign({}, next[date]);
+        cur[field] = text; cur.at = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString();
+        if (!(cur.start || '').trim() && !(cur.handoff || '').trim()) delete next[date]; else next[date] = cur;
+        return next;
+      });
+    }
 
     useEffect(function () { localStorage.setItem(KEY, JSON.stringify(data)); }, [data]);
     useEffect(function () { localStorage.setItem(SKEY, JSON.stringify(settings)); D.applyTheme(document.documentElement, settings.mode, settings.accent);
@@ -456,6 +533,7 @@
         var k = e.key.toLowerCase();
         if (k === 'n') { e.preventDefault(); api.newEvent({}); }
         else if (k === 't') { e.preventDefault(); api.newTask({}); }
+        else if (k === 'm') { e.preventDefault(); setSettings({ notesOpen: !notesOpen }); }
         else if (k >= '1' && k <= '4') go(VIEWS[+k - 1][0]);
         else if (e.key === 'ArrowLeft') shift(-1);
         else if (e.key === 'ArrowRight') shift(1);
@@ -478,7 +556,7 @@
     else body = h(TasksView, Object.assign({}, api, { filter: tf[0], setFilter: tf[1] }));
 
     var d0 = dlg[0];
-    return h('div', { className: 'app' + (side[0] ? ' show-side' : '') },
+    return h('div', { className: 'app' + (side[0] ? ' show-side' : '') + (notesOpen ? ' has-notes' : '') },
       h('nav', { className: 'side', 'aria-label': '탐색' },
         h('div', { className: 'brand' }, h('img', { src: 'icons/icon-192.png', alt: '' }), 'Daybook'),
         h('div', { className: 'nav' }, VIEWS.map(function (v, i) {
@@ -512,8 +590,12 @@
             h(D.Button, { onClick: goToday }, '오늘')),
           h('div', { className: 'spacer' }),
           h(D.Button, { onClick: function () { api.newTask({}); }, title: '할 일 추가 (T)' }, '+ 할 일'),
-          h(D.Button, { variant: 'primary', onClick: function () { api.newEvent({}); }, title: '일정 추가 (N)' }, '+ 일정')),
+          h(D.Button, { variant: 'primary', onClick: function () { api.newEvent({}); }, title: '일정 추가 (N)' }, '+ 일정'),
+          h('button', { type: 'button', className: 'icon-btn notes-toggle' + (notesOpen ? ' is-on' : ''), 'aria-pressed': notesOpen, 'aria-label': '메모장 (M)', title: '메모장 열기/닫기 (M)',
+            onClick: function () { setSettings({ notesOpen: !notesOpen }); } }, '✎')),
         h('div', { className: 'content' }, body)),
+      notesOpen && h(NotesPanel, { date: noteDate, notes: notes, events: data.events, tasks: data.tasks, onChange: setNote, onDate: nd[1],
+        onClose: function () { setSettings({ notesOpen: false }); } }),
       d0 && d0.type === 'event' && h(EventDialog, { key: 'ev' + (d0.item.id || 'new'), item: d0.item, onClose: function () { dlg[1](null); },
         onSave: function (e) {
           var exists = data.events.some(function (x) { return x.id === e.id; });
@@ -531,7 +613,7 @@
         },
         onDelete: function (t) { commit(Object.assign({}, data, { tasks: data.tasks.filter(function (x) { return x.id !== t.id; }) }), '할 일을 지웠어요'); dlg[1](null); } }),
       d0 && d0.type === 'changelog' && h(ChangelogDialog, { onClose: function () { dlg[1](null); } }),
-      d0 && d0.type === 'settings' && h(SettingsDialog, { settings: settings, data: data, onClose: function () { dlg[1](null); }, onSettings: setSettings,
+      d0 && d0.type === 'settings' && h(SettingsDialog, { settings: settings, data: data, notes: notes, onNotes: ns[1], onClose: function () { dlg[1](null); }, onSettings: setSettings,
         toast: function (m) { toast[1]({ msg: m }); },
         onReplace: function (d, msg) { commit(d, msg); } }),
       toast[0] && h('div', { className: 'toast', role: 'status' }, toast[0].msg, toast[0].undo && h('button', { type: 'button', onClick: toast[0].undo }, '되돌리기')));
