@@ -32,6 +32,8 @@
   function diffDays(a, b) { return Math.round((parse(a) - parse(b)) / 864e5); }
   function dayLabel(s) { var d = parse(s); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')'; }
   function hm(t) { var a = String(t).split(':'); return +a[0] + (+a[1] || 0) / 60; }
+  // 시(소수) → 'HH:MM' (24 → '24:00')
+  function fmtHM(x) { var m = Math.round(x * 60); return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
   function nowHM() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function todayStr() { return ymd(new Date()); }
   function weekRange(s) { var d = parse(s), off = (d.getDay() + 6) % 7; var mon = addDays(s, -off); return [mon, addDays(mon, 6)]; }
@@ -78,7 +80,7 @@
   }
   function appendText(cur, add) { return cur && cur.trim() ? cur.replace(/\s+$/, '') + '\n\n' + add : add; }
 
-  K.util = { DOW: DOW, CAT: CAT, pad: pad, ymd: ymd, parse: parse, addDays: addDays, diffDays: diffDays, dayLabel: dayLabel, hm: hm,
+  K.util = { DOW: DOW, CAT: CAT, pad: pad, ymd: ymd, parse: parse, addDays: addDays, diffDays: diffDays, dayLabel: dayLabel, hm: hm, fmtHM: fmtHM,
     nowHM: nowHM, todayStr: todayStr, weekRange: weekRange, uid: uid, localISO: localISO, dueInfo: dueInfo, taskView: taskView,
     byTime: byTime, layoutColumns: layoutColumns, mergeSubset: mergeSubset, appendText: appendText };
 

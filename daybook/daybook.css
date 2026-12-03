@@ -104,6 +104,9 @@ body { margin: 0; font-family: var(--font-sans); background: var(--surface); col
 .db-tl-row { position: absolute; left: 0; right: 0; display: flex; align-items: center; height: 0; }
 .db-tl-hour { width: var(--gutter-width); flex: none; box-sizing: border-box; padding-right: var(--space-2); text-align: right; font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); }
 .db-tl-line { flex: 1; border-top: 1px solid var(--line); }
+.db-tl-row.is-sub .db-tl-hour { font-size: 10px; font-weight: 400; opacity: .7; }
+.db-tl-row.is-sub .db-tl-line { border-top: 1px dashed var(--line); opacity: .55; }
+.db-tl-row.is-half .db-tl-line { opacity: .9; }
 .db-tl-lane { position: absolute; top: 0; bottom: 0; left: var(--gutter-width); right: var(--space-2); }
 .db-tl-now { position: absolute; left: calc(var(--gutter-width) - 4px); right: 0; border-top: 2px solid var(--accent); pointer-events: none; }
 .db-tl-now::before { content: ""; position: absolute; left: -4px; top: -6px; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--accent); }

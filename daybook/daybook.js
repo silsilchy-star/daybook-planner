@@ -218,11 +218,13 @@
       })));
   }
 
-  /* ---------- DayTimeline (drag to move, handle to resize, 15-min snap) ---------- */
+  /* ---------- DayTimeline (drag to move, handle to resize, snap = 5·10·15·30분, 00–24 지원) ---------- */
   function hm(t) { var a = String(t).split(':'); return +a[0] + (+a[1] || 0) / 60; }
   function fmt(x) { var hh = Math.floor(x + 1e-6), mm = Math.round((x - hh) * 60); if (mm === 60) { hh++; mm = 0; } return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm; }
   function DayTimeline(p) {
-    var s = p.startHour != null ? p.startHour : 8, e = p.endHour != null ? p.endHour : 19, H = p.hourHeight || 48, SNAP = 0.25;
+    var s = p.startHour != null ? p.startHour : 8, e = p.endHour != null ? p.endHour : 19, H = p.hourHeight || 48, SNAP = (p.snap || 15) / 60;
+    // 보조선 간격: snap 이상이면서 화면에서 12px 이상 떨어지는 가장 촘촘한 값 (분)
+    var grid = [5, 10, 15, 20, 30, 60].filter(function (m) { return m >= (p.snap || 15) && m % (p.snap || 15) === 0 && m / 60 * H >= 12; })[0] || 60;
     var st = R.useState(p.events || []), evs = st[0];
     var act = R.useState(null), a = act[0];
     var hours = []; for (var k = s; k <= e; k++) hours.push(k);
@@ -252,6 +254,16 @@
         return h('div', { key: hr, className: 'db-tl-row', style: { top: (hr - s) * H + 8 } },
           h('span', { className: 'db-tl-hour' }, (hr < 10 ? '0' : '') + hr + ':00'),
           h('span', { className: 'db-tl-line' }));
+      }),
+      grid < 60 && hours.slice(0, -1).map(function (hr) {
+        // 분 표시: 글자가 겹치지 않을 만큼(28px) 떨어진 보조선에만
+        var label = [5, 10, 15, 30].filter(function (m) { return m % grid === 0 && m / 60 * H >= 28; })[0];
+        var subs = []; for (var m = grid; m < 60; m += grid) subs.push(m);
+        return subs.map(function (m) {
+          return h('div', { key: hr + ':' + m, className: 'db-tl-row is-sub' + (m === 30 ? ' is-half' : ''), style: { top: (hr - s + m / 60) * H + 8 } },
+            h('span', { className: 'db-tl-hour' }, label && m % label === 0 ? ':' + (m < 10 ? '0' : '') + m : ''),
+            h('span', { className: 'db-tl-line' }));
+        });
       }),
       h('div', { className: 'db-tl-lane' }, evs.map(function (ev, i) {
         var top = (hm(ev.start) - s) * H + 8, ht = Math.max((hm(ev.end) - hm(ev.start)) * H - 2, 20);

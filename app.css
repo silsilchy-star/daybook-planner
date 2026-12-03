@@ -51,6 +51,13 @@ body { overflow: hidden; }
 
 /* day view */
 .day-wrap { padding: var(--space-6); }
+.day-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.day-tools .spacer { flex: 1; }
+.day-tools .zoom { display: inline-flex; align-items: center; gap: 2px; }
+.day-tools .zoom .hint { min-width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
+.day-tools .icon-btn:disabled { opacity: .35; cursor: default; }
+.day-sum { font-variant-numeric: tabular-nums; }
+.day-scroll { max-height: calc(100vh - 260px); min-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
 .day-card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
 .allday { display: flex; gap: var(--space-2); flex-wrap: wrap; padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--line); min-height: 40px; align-items: center; }
 

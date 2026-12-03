@@ -47,7 +47,7 @@
     }));
   }
 
-  /* 하루 시간표: 끌어서 이동·길이 조절, 끌지 않고 누르면 편집, 빈 곳 더블클릭으로 새 일정 */
+  /* 하루 시간표: 끌어서 이동·길이 조절(snap분 단위), 끌지 않고 누르면 편집, 빈 곳 더블클릭으로 새 일정(1시간, 24:00까지) */
   function Timeline(p) {
     var H = p.hourHeight || 48, wrap = useRef(null);
     var evs = U.layoutColumns(p.events).map(function (e) {
@@ -57,11 +57,12 @@
         onDoubleClick: function (ev) {
           if (ev.target.closest('.db-chip')) return;
           var tl = wrap.current.querySelector('.db-tl'), y = ev.clientY - tl.getBoundingClientRect().top - 8;
-          var hr = p.startHour + Math.max(0, y) / H, s = Math.floor(hr * 2) / 2;
-          var st = U.pad(Math.floor(s)) + ':' + (s % 1 ? '30' : '00'), en = U.pad(Math.min(23, Math.floor(s) + 1)) + ':' + (s % 1 ? '30' : '00');
+          var snap = (p.snap || 30) / 60, hr = p.startHour + Math.max(0, y) / H;
+          var s = Math.min(Math.floor(hr / snap) * snap, (p.endHour || 24) - snap), en = Math.min(s + 1, p.endHour || 24);
+          var st = U.fmtHM(s); en = U.fmtHM(en);
           p.onCreate({ date: p.date, start: st, end: en });
         } },
-      h(D.DayTimeline, { events: evs, startHour: p.startHour, endHour: p.endHour, hourHeight: H, now: p.date === U.todayStr() ? p.now : undefined,
+      h(D.DayTimeline, { events: evs, startHour: p.startHour, endHour: p.endHour, hourHeight: H, snap: p.snap, now: p.date === U.todayStr() ? p.now : undefined,
         onChange: function (cur, changed) {
           var orig = p.events.filter(function (e) { return e.id === changed.id; })[0]; if (!orig) return;
           if (orig.start === changed.start && orig.end === changed.end) p.onEdit(orig);
