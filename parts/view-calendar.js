@@ -37,7 +37,7 @@
         p.opts.agenda && h('aside', { className: 'agenda', 'aria-label': U.dayLabel(sel) + ' 일정' },
           h('div', { className: 'agenda-head' }, U.dayLabel(sel),
             h('div', { style: { display: 'flex', gap: 4 } },
-              h(D.Button, { size: 'sm', variant: 'ghost', onClick: function () { ctx.go('day', { date: sel }); } }, '하루 보기'),
+              h(D.Button, { size: 'sm', variant: 'ghost', onClick: function () { ctx.go('day', { date: sel }); } }, '일정표 보기'),
               h(D.Button, { size: 'sm', onClick: function () { ctx.newEvent({ date: sel }); } }, '+ 일정'))),
           dayEvents.length ? h(ui.Agenda, { events: dayEvents, onOpen: ctx.editEvent }) : h('div', { className: 'empty' }, '일정이 없어요.'),
           dayTasks.length > 0 && h('div', null,

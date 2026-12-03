@@ -16,7 +16,7 @@
   function Badge(p) {
     var tone = p.tone || 'neutral';
     return h('span', { className: cx('db-badge', 'db-badge-' + tone) },
-      (tone === 'work' || tone === 'personal') && h('span', { className: 'db-dot db-dot-' + tone, 'aria-hidden': true }),
+      CAT_LABEL[tone] && h('span', { className: 'db-dot db-dot-' + tone, 'aria-hidden': true }),
       p.children);
   }
 
@@ -108,7 +108,7 @@
   /* ---------- EventChip ---------- */
   function EventChip(p) {
     var cat = p.category || 'work', layout = p.layout || 'block';
-    var label = p.title + (p.time ? ', ' + p.time : '') + ', ' + CAT_LABEL[cat];
+    var label = p.title + (p.time ? ', ' + p.time : '') + ', ' + (CAT_LABEL[cat] || cat);
     var common = { title: label, style: p.style, draggable: p.draggable, onDragStart: p.onDragStart, onDragEnd: p.onDragEnd, onPointerDown: p.onPointerDown, onClick: p.onClick };
     if (layout === 'inline') {
       return h('div', Object.assign(common, { className: cx('db-chip-inline', p.done && 'is-done', p.draggable && 'is-draggable', p.dragging && 'is-dragging') }),
@@ -140,7 +140,7 @@
       h('div', { className: 'db-task-body' },
         h('div', { className: 'db-task-title' }, p.title),
         (p.note || p.category || p.due) && h('div', { className: 'db-task-meta' },
-          p.category && h(Badge, { tone: p.category }, CAT_LABEL[p.category]),
+          p.category && h(Badge, { tone: p.category }, CAT_LABEL[p.category] || p.category),
           p.due && h(Badge, { tone: done ? 'success' : dueTone }, done ? '완료' : p.due),
           p.note && h('span', { className: 'db-task-note' }, p.note))),
       p.priority === 'high' && !done && h('span', { className: 'db-prio', title: '우선순위 높음' }, '높음'));
@@ -266,7 +266,7 @@
   }
 
   window.Daybook = Object.assign(window.Daybook || {}, {
-    Button: Button, Badge: Badge, ViewSwitch: ViewSwitch, ThemePicker: ThemePicker, applyTheme: applyTheme, ACCENTS: ACCENTS,
+    Button: Button, Badge: Badge, ViewSwitch: ViewSwitch, ThemePicker: ThemePicker, applyTheme: applyTheme, ACCENTS: ACCENTS, CAT_LABEL: CAT_LABEL,
     DashboardGrid: DashboardGrid, Panel: Panel, StatCard: StatCard, ProgressBar: ProgressBar,
     EventChip: EventChip, TaskItem: TaskItem, TaskList: TaskList, MonthCalendar: MonthCalendar, DayTimeline: DayTimeline
   });

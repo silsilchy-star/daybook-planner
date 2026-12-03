@@ -8,7 +8,7 @@
 
   function loadData() { var d = K.storage.get(K.KEYS.data); return d && Array.isArray(d.events) && Array.isArray(d.tasks) ? d : K.seed(); }
   function loadSettings() {
-    var s = Object.assign({ mode: 'light', accent: 'teal', density: 'comfortable', cats: { work: true, personal: true }, parts: {} }, K.storage.get(K.KEYS.settings) || {});
+    var s = Object.assign({ mode: 'light', accent: 'teal', density: 'comfortable', cats: {}, categories: K.DEFAULT_CATEGORIES, parts: {} }, K.storage.get(K.KEYS.settings) || {});
     // v1.2 이전 설정: notesOpen → panel
     if (s.panel === undefined && s.notesOpen != null) { s.panel = s.notesOpen ? 'panel.notes' : null; }
     delete s.notesOpen;
@@ -67,13 +67,14 @@
         return { parts: all };
       });
     }
-    function ensureCat(c) { if (!settings.cats[c]) { var n = Object.assign({}, settings.cats); n[c] = true; setSettings({ cats: n }); } }
+    function ensureCat(c) { if (settings.cats[c] === false) { var n = Object.assign({}, settings.cats); n[c] = true; setSettings({ cats: n }); } }
     function upsert(list, item) { var has = list.some(function (x) { return x.id === item.id; }); return { has: has, list: has ? list.map(function (x) { return x.id === item.id ? item : x; }) : list.concat([item]) }; }
     function setCursor(date) { cs[1](date); var d = U.parse(date); ms[1]([d.getFullYear(), d.getMonth() + 1]); }
 
     var views = K.active('view', settings);
     var view = views.filter(function (v) { return v.route === route; })[0] || views[0] || null;
     var cats = settings.cats;
+    K.applyCategories(settings.categories);
     var panelId = settings.panel !== undefined ? settings.panel : (window.innerWidth >= 1180 ? 'panel.notes' : null);
     var panel = panelId ? K.resolve(panelId, settings) : null;
 
@@ -82,8 +83,8 @@
       today: today, now: clock[0], version: ver[0] + ':' + reg[0],
       data: data, sample: !!data.sample, settings: settings, notes: notes,
       allEvents: data.events, allTasks: data.tasks,
-      events: data.events.filter(function (e) { return cats[e.category]; }),
-      tasks: data.tasks.filter(function (t) { return cats[t.category]; }),
+      events: data.events.filter(function (e) { return cats[e.category] !== false; }),
+      tasks: data.tasks.filter(function (t) { return cats[t.category] !== false; }),
       cursor: cursor, month: month, setCursor: setCursor, setMonth: function (m) { ms[1](m); },
       view: view, route: view ? view.route : null, params: (view && params[view.route]) || {},
       setParams: function (patch) { if (!view) return; var n = Object.assign({}, params); n[view.route] = Object.assign({}, n[view.route], patch); ps[1](n); },
@@ -104,6 +105,18 @@
       saveTask: function (t) { var r = upsert(data.tasks, t); commit(Object.assign({}, data, { tasks: r.list }), r.has ? '할 일을 고쳤어요' : '할 일을 추가했어요'); ensureCat(t.category); },
       deleteTask: function (t) { commit(Object.assign({}, data, { tasks: data.tasks.filter(function (x) { return x.id !== t.id; }) }), '할 일을 지웠어요'); },
       commitTasks: function (list, msg) { commit(Object.assign({}, data, { tasks: list }), msg); },
+      // 분류
+      categories: settings.categories && settings.categories.length ? settings.categories : K.DEFAULT_CATEGORIES,
+      setCategories: function (list) { setSettings({ categories: list }); },
+      // 분류를 지우면 그 분류의 일정·할 일은 toId 분류로 옮긴다 (되돌리기로 함께 복구)
+      removeCategory: function (id, toId) {
+        var prevData = data, prevSettings = settings;
+        var move = function (x) { return x.category === id ? Object.assign({}, x, { category: toId }) : x; };
+        ds[1](Object.assign({}, data, { events: data.events.map(move), tasks: data.tasks.map(move) })); bump();
+        var cats = Object.assign({}, settings.cats); delete cats[id];
+        setSettings({ categories: ctx.categories.filter(function (c) { return c.id !== id; }), cats: cats });
+        toast[1]({ msg: '분류를 지우고 일정·할 일을 「' + U.CAT[toId] + '」로 옮겼어요', undo: function () { ds[1](prevData); ss[1](prevSettings); bump(); toast[1](null); } });
+      },
       // 메모
       setNote: function (date, field, text) {
         ns[1](function (all) {

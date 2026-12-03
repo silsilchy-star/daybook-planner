@@ -37,7 +37,7 @@
   function weekRange(s) { var d = parse(s), off = (d.getDay() + 6) % 7; var mon = addDays(s, -off); return [mon, addDays(mon, 6)]; }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function localISO() { return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString(); }
-  var CAT = { work: '업무', personal: '개인' };
+  var CAT = { work: '팀', personal: '개인' }; // 현재 분류 id → 이름. K.applyCategories가 사용자 설정으로 채운다.
 
   function dueInfo(due, today) {
     if (!due) return { label: null, tone: 'neutral' };
@@ -81,6 +81,47 @@
   K.util = { DOW: DOW, CAT: CAT, pad: pad, ymd: ymd, parse: parse, addDays: addDays, diffDays: diffDays, dayLabel: dayLabel, hm: hm,
     nowHM: nowHM, todayStr: todayStr, weekRange: weekRange, uid: uid, localISO: localISO, dueInfo: dueInfo, taskView: taskView,
     byTime: byTime, layoutColumns: layoutColumns, mergeSubset: mergeSubset, appendText: appendText };
+
+  /* ---------- 분류(카테고리): 사용자가 이름·색을 고치고 더하고 지운다 ----------
+   * settings.categories = [{ id, name, color }] — id는 일정·할 일의 category 값(바꾸지 않음), color는 PALETTE 키 */
+  K.PALETTE = {
+    blue:   { name: '파랑', light: 'var(--work)', dark: 'var(--work)', soft: 'var(--work-soft)', token: true },
+    orange: { name: '주황', light: 'var(--personal)', dark: 'var(--personal)', soft: 'var(--personal-soft)', token: true },
+    green:  { name: '초록', light: '#2c7139', dark: '#7fd98e' },
+    purple: { name: '보라', light: '#6b3fa0', dark: '#c4a3f0' },
+    rose:   { name: '분홍', light: '#a3214f', dark: '#f29ab8' },
+    teal:   { name: '청록', light: '#0b6b73', dark: '#5fd0d8' },
+    gray:   { name: '회색', light: '#5c5f66', dark: '#a3a6ad' }
+  };
+  K.DEFAULT_CATEGORIES = [{ id: 'work', name: '팀', color: 'blue' }, { id: 'personal', name: '개인', color: 'orange' }];
+  var lastCats = '';
+  K.applyCategories = function (list) {
+    list = list && list.length ? list : K.DEFAULT_CATEGORIES;
+    var sig = JSON.stringify(list); if (sig === lastCats) return; lastCats = sig;
+    Object.keys(CAT).forEach(function (k) { delete CAT[k]; });
+    var labels = D.CAT_LABEL || {};
+    Object.keys(labels).forEach(function (k) { delete labels[k]; });
+    var light = [], dark = [], rules = [];
+    list.forEach(function (c) {
+      CAT[c.id] = c.name; labels[c.id] = c.name;
+      var pal = K.PALETTE[c.color] || K.PALETTE.gray, id = c.id;
+      var v = '--cat-' + id;
+      if (pal.token) { light.push(v + ':' + pal.light + ';' + v + '-soft:' + pal.soft + ';'); }
+      else {
+        light.push(v + ':' + pal.light + ';' + v + '-soft:color-mix(in srgb,' + pal.light + ' 14%,#ffffff);');
+        dark.push(v + ':' + pal.dark + ';' + v + '-soft:color-mix(in srgb,' + pal.dark + ' 22%,#1e2127);');
+      }
+      rules.push('.db-dot-' + id + ',.db-fill-' + id + '{background:var(' + v + ')}',
+        '.db-badge-' + id + '{background:var(' + v + '-soft);color:var(' + v + ')}',
+        '.db-chip-' + id + '{background:var(' + v + '-soft);border-color:var(' + v + ')}',
+        '.db-chip-' + id + ' .db-chip-time{color:var(' + v + ')}');
+    });
+    var css = ':root,[data-theme="light"]{' + light.join('') + '}[data-theme="dark"]{' + dark.join('') + '}' + rules.join('');
+    var el = document.getElementById('daybook-categories');
+    if (!el) { el = document.createElement('style'); el.id = 'daybook-categories'; document.head.appendChild(el); }
+    el.textContent = css;
+  };
+  K.newCategoryId = function (list) { var i = 1; while (list.some(function (c) { return c.id === 'cat' + i; })) i++; return 'cat' + i; };
 
   /* ---------- 저장소: 기본은 이 기기의 localStorage, 미리보기에서는 메모리 ---------- */
   K.KEYS = { data: 'daybook:data', settings: 'daybook:settings', notes: 'daybook:notes', mods: 'daybook:mods' };

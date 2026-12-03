@@ -3,7 +3,7 @@
   var h = K.h, D = K.D, U = K.util;
   K.register({
     id: 'widget.summary', slot: 'widget', name: '요약', order: 10, span: 12,
-    description: '숫자 카드 4개. 누르면 하루 보기·할 일 목록으로 바로 이동.',
+    description: '숫자 카드 4개. 누르면 일정표·관리 화면으로 바로 이동.',
     component: function Summary(p) {
       var ctx = p.ctx, today = ctx.today;
       var todays = ctx.events.filter(function (e) { return e.date === today; });

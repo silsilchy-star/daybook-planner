@@ -1,8 +1,8 @@
-/* 부품: 하루 화면 — 시간 그리드. 일정을 끌어 시간 이동, 아래 가장자리로 길이 조절(15분 단위), 빈 시간 더블클릭으로 새 일정. */
+/* 부품: 일정표 화면(하루 시간표) — 시간 그리드. 일정을 끌어 시간 이동, 아래 가장자리로 길이 조절(15분 단위), 빈 시간 더블클릭으로 새 일정. */
 (function (K) {
   var h = K.h, D = K.D, U = K.util;
   K.register({
-    id: 'view.day', slot: 'view', route: 'day', name: '하루', order: 30,
+    id: 'view.day', slot: 'view', route: 'day', name: '일정표', order: 30,
     description: '하루 시간표. 드래그로 시간·길이 변경.',
     options: [{ key: 'from', label: '기본 시작 시각', type: 'select', choices: [[6, '6시'], [7, '7시'], [8, '8시'], [9, '9시']], default: 7 },
               { key: 'to', label: '기본 끝 시각', type: 'select', choices: [[18, '18시'], [20, '20시'], [22, '22시'], [24, '24시']], default: 22 }],

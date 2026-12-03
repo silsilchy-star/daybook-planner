@@ -7,7 +7,7 @@
     commands: [{ key: 'n', label: '일정 추가', run: function (ctx) { ctx.newEvent({}); } }],
     component: function EventDialog(p) {
       var ctx = p.ctx, ui = ctx.ui, e = p.item || {}, isNew = !e.id;
-      var st = R.useState(Object.assign({ title: '', category: 'work', date: ctx.today, start: '09:00', end: '10:00', location: '', allDay: false, done: false }, e));
+      var st = R.useState(Object.assign({ title: '', category: ctx.categories[0].id, date: ctx.today, start: '09:00', end: '10:00', location: '', allDay: false, done: false }, e));
       var f = st[0], set = function (k, v) { var n = Object.assign({}, f); n[k] = v; if (k === 'start' && U.hm(n.end) <= U.hm(v)) n.end = U.pad(Math.min(23, Math.floor(U.hm(v)) + 1)) + v.slice(2); st[1](n); };
       var bad = !f.allDay && U.hm(f.end) <= U.hm(f.start);
       var cats = Object.keys(U.CAT).map(function (c) { return { value: c, label: U.CAT[c] }; });

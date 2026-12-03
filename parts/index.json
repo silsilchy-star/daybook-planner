@@ -16,6 +16,7 @@
   "dialog-task.js",
   "dialog-settings.js",
   "settings-theme.js",
+  "settings-categories.js",
   "settings-density.js",
   "settings-data.js",
   "settings-shortcuts.js",

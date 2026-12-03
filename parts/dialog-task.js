@@ -7,7 +7,7 @@
     commands: [{ key: 't', label: '할 일 추가', run: function (ctx) { ctx.newTask({}); } }],
     component: function TaskDialog(p) {
       var ctx = p.ctx, ui = ctx.ui, t = p.item || {}, isNew = !t.id;
-      var st = R.useState(Object.assign({ title: '', category: 'work', due: '', priority: 'normal', note: '', done: false }, t));
+      var st = R.useState(Object.assign({ title: '', category: ctx.categories[0].id, due: '', priority: 'normal', note: '', done: false }, t));
       var f = st[0], set = function (k, v) { var n = Object.assign({}, f); n[k] = v; st[1](n); };
       var cats = Object.keys(U.CAT).map(function (c) { return { value: c, label: U.CAT[c] }; });
       return h(ui.Sheet, { title: isNew ? '할 일 추가' : '할 일 편집', onClose: p.onClose,

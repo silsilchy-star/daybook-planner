@@ -207,3 +207,13 @@ dialog.sheet.is-wide .sheet-body { max-height: min(72vh, 760px); overflow-y: aut
 a.db-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .ws-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .brand-mark { width: 24px; height: 24px; border-radius: var(--radius-xs); background: var(--accent); }
+/* 분류 편집 */
+.side-label-row { display: flex; align-items: center; justify-content: space-between; }
+.side-edit { font-size: 12px; font-weight: 500; }
+.cat-edit { display: flex; flex-direction: column; gap: var(--space-1); align-items: stretch; }
+.cat-edit-row { display: flex; align-items: center; gap: var(--space-1); }
+.cat-edit .cat-name { height: 30px; flex: 1; min-width: 0; padding: 0 var(--space-2); }
+.cat-color { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; flex: none; border-radius: 50%; border: 2px solid var(--surface-raised); box-shadow: 0 0 0 1px var(--line-strong); color: transparent; cursor: pointer; font-size: 0; }
+.cat-color:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cat-color option { color: var(--ink); background: var(--surface-raised); font-size: 14px; }
+.cat-del { width: 26px; height: 26px; font-size: 12px; flex: none; }
