@@ -9,12 +9,15 @@ var SHELL = [
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'
 ];
 
+// 미리 캐시할 때도 브라우저 HTTP 캐시의 옛 파일이 섞이지 않게 서버에서 새로 받는다
+function fresh(u) { return new Request(u, { cache: 'reload' }); }
+
 self.addEventListener('install', function (e) {
   // 기본 부품 목록(parts/index.json)을 읽어 부품 파일까지 미리 캐시한다
   e.waitUntil(caches.open(VERSION).then(function (c) {
-    return c.addAll(SHELL).then(function () { return fetch('./parts/index.json', { cache: 'no-cache' }); })
+    return c.addAll(SHELL.map(fresh)).then(function () { return fetch('./parts/index.json', { cache: 'no-cache' }); })
       .then(function (r) { return r.json(); })
-      .then(function (files) { return c.addAll(files.map(function (f) { return './parts/' + f; })); });
+      .then(function (files) { return c.addAll(files.map(function (f) { return fresh('./parts/' + f); })); });
   }).then(function () { return self.skipWaiting(); }));
 });
 
@@ -30,8 +33,9 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin === location.origin) {
     // 앱 파일: 네트워크 우선(업데이트 반영), 실패하면 캐시
-    e.respondWith(fetch(req).then(function (res) {
-      var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); });
+    // cache: 'no-cache' — 브라우저 HTTP 캐시(GitHub Pages는 10분)를 건너뛰고 서버에 새 버전이 있는지 확인한다
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (res) {
+      if (res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }
       return res;
     }).catch(function () {
       return caches.match(req, { ignoreSearch: true }).then(function (r) { return r || caches.match('./index.html'); });
